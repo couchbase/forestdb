@@ -810,7 +810,7 @@ static struct fnamedic_item * _fname_create(struct filemgr *file) {
 
     // insert into fname dictionary
     hash_insert(&fnamedic, &fname_new->hash_elem);
-    file->bcache.store(fname_new, std::memory_order_relaxed);
+    file->bcache.store(fname_new, std::memory_order_release);
 
     if (writer_lock(&filelist_lock) == 0) {
         if (num_files == file_array_capacity) {
@@ -923,7 +923,7 @@ int bcache_read(struct filemgr *file, bid_t bid, void *buf)
     // Note that we don't need to grab bcache_lock here as the block cache
     // is already created and binded when the file is created or opened for
     // the first time.
-    fname = file->bcache.load(std::memory_order_relaxed);
+    fname = file->bcache.load(std::memory_order_acquire);
 
     if (fname) {
         // file exists
